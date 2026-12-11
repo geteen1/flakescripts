@@ -2692,10 +2692,11 @@ function M.cleanSummerBaseAnchors()
                 end
             end
         end
-        if not isSummer then continue end
-        for _, d in ipairs(plot:GetDescendants()) do
-            if M.isAnchorName(d.Name) then
-                M.stripBlockingAnchor(d)
+        if isSummer then
+            for _, d in ipairs(plot:GetDescendants()) do
+                if M.isAnchorName(d.Name) then
+                    M.stripBlockingAnchor(d)
+                end
             end
         end
     end
@@ -3039,7 +3040,6 @@ function M.hasBrainrotInHand()
     for _, name in ipairs({"Carrying", "IsCarrying", "Grabbed", "Holding", "StealHold", "HasGrab", "Delivering"}) do
         local okp, val = pcall(function() return player:GetAttribute(name) end)
         if okp and (val == true or (type(val) == "string" and val ~= "")) then return true end
-    end
         local obj = char:FindFirstChild(name, true)
         if obj then
             if obj:IsA("BoolValue") and obj.Value then return true end
@@ -4470,7 +4470,7 @@ RunService2.RenderStepped:Connect(function()
         if rv and rp.Z>0 then lineStart=Vector2.new(rp.X,rp.Y) end
     end
     for _,p in ipairs(Players:GetPlayers()) do
-        if p==player then continue end
+        if p~=player then
         local r=cherryCreateESP(p)
         local ch=p.Character
         local hum=ch and ch:FindFirstChildOfClass("Humanoid")
@@ -4481,8 +4481,8 @@ RunService2.RenderStepped:Connect(function()
             if r.Line then r.Line.Visible=false end
             r.Highlight.Enabled=false; r.Billboard.Enabled=false
             r.Highlight.Adornee=nil; r.Billboard.Adornee=nil
-            continue
         end
+        if alive then
         local liveAccent = UI_ACCENT or CHERRY_ACCENT or Color3.fromRGB(255,255,255)
         r.Highlight.Adornee=ch; r.Highlight.Enabled=cherryESPState.LineESP
         r.Highlight.OutlineColor=liveAccent
@@ -4500,6 +4500,8 @@ RunService2.RenderStepped:Connect(function()
             r.SpeedText.Text=string.format("%.1f spd",cherryGetSpeed(root))
             r.SpeedText.TextColor3=liveAccent
         else r.Billboard.Enabled=false; r.Billboard.Adornee=nil end
+        end
+        end
     end
 end)
 function M.trackConn(conn) table.insert(M._persistentConns,conn); return conn end
